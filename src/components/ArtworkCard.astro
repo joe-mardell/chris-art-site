@@ -1,0 +1,43 @@
+---
+interface Props {
+  slug: string;
+  title: string;
+  category: string;
+  images: string[];
+  materials: string;
+  price?: string;
+  availability: 'made-to-order' | 'for-sale' | 'sold';
+}
+const { slug, title, category, images, materials, price, availability } = Astro.props;
+const href = `/work/${slug}`;
+const img = images[0];
+---
+<a
+  href={href}
+  class="artwork-card group block relative overflow-hidden rounded bg-paper focus-visible:outline-2"
+  data-category={category}
+>
+  <div class="relative overflow-hidden aspect-[4/3] bg-steel/10">
+    <img
+      src={img}
+      alt={title}
+      loading="lazy"
+      decoding="async"
+      class="w-full h-full object-cover"
+      width="600"
+      height="450"
+    />
+    {availability === 'sold' && <span class="stamp-sold">Sold</span>}
+    {availability === 'for-sale' && <span class="badge-available">Original available</span>}
+  </div>
+  <div class="p-4 flex flex-col gap-1">
+    <p class="eyebrow text-[0.62rem]">{category}</p>
+    <h3 class="font-display font-semibold text-forge text-lg leading-snug group-hover:text-rust transition-colors">{title}</h3>
+    <p class="text-sm text-steel line-clamp-1">{materials}</p>
+    {price ? (
+      <p class="text-sm font-medium text-forge mt-1">{price}</p>
+    ) : (
+      <p class="text-sm text-steel mt-1">Enquire to order</p>
+    )}
+  </div>
+</a>

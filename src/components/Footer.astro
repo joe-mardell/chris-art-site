@@ -1,0 +1,61 @@
+---
+import { site } from '../config/site.config';
+import Hallmark from './Hallmark.astro';
+
+const year = new Date().getFullYear();
+const navLinks = [
+  { href: '/work', label: 'Work' },
+  { href: '/about', label: 'About' },
+  { href: '/commissions', label: 'Commissions' },
+  { href: '/contact', label: 'Contact' },
+  { href: '/care', label: 'Care Guide' },
+];
+---
+<footer class="bg-forge text-paper/80 mt-24">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8 py-14 grid grid-cols-1 sm:grid-cols-3 gap-10">
+    <!-- Brand -->
+    <div class="flex flex-col gap-4">
+      <div class="flex items-center gap-3">
+        <Hallmark class="text-rust" />
+        <span class="font-display font-semibold text-paper text-lg">{site.shortName}</span>
+      </div>
+      <p class="text-sm text-paper/60 leading-relaxed max-w-[26ch]">{site.steelCityLine}</p>
+      {(site.instagram || site.facebook) && (
+        <div class="flex gap-4 mt-1">
+          {site.instagram && (
+            <a href={site.instagram} target="_blank" rel="noopener noreferrer" class="eyebrow text-[0.65rem] text-paper/50 hover:text-rust transition-colors">Instagram</a>
+          )}
+          {site.facebook && (
+            <a href={site.facebook} target="_blank" rel="noopener noreferrer" class="eyebrow text-[0.65rem] text-paper/50 hover:text-rust transition-colors">Facebook</a>
+          )}
+        </div>
+      )}
+    </div>
+
+    <!-- Nav -->
+    <nav aria-label="Footer navigation">
+      <ul class="flex flex-col gap-2">
+        {navLinks.map(link => (
+          <li>
+            <a href={link.href} class="eyebrow text-[0.68rem] text-paper/50 hover:text-rust transition-colors">
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <!-- Contact -->
+    <div class="flex flex-col gap-2">
+      <p class="eyebrow text-[0.68rem] text-paper/40 mb-1">Get in touch</p>
+      <a href={`mailto:${site.email}`} class="text-sm text-rust hover:text-brass transition-colors break-all">{site.email}</a>
+      {site.phone && <p class="text-sm text-paper/60">{site.phone}</p>}
+      <p class="text-sm text-paper/50">{site.location}</p>
+    </div>
+  </div>
+
+  <div class="border-t border-paper/10 max-w-7xl mx-auto px-5 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2">
+    <p class="text-xs text-paper/30">© {year} {site.artistName}. All rights reserved.</p>
+    <p class="text-xs text-paper/20">Hand-forged. Zero maintenance required.</p>
+  </div>
+</footer>

@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hallmark from '../components/Hallmark.astro';
+import { site } from '../config/site.config';
+---
+<BaseLayout
+  title="About"
+  description={`The story behind the work — Sheffield roots, a life well-travelled, and making things from metal by the sea.`}
+>
+  <article class="max-w-4xl mx-auto px-5 sm:px-8 py-16">
+
+    <!-- Header -->
+    <div class="mb-12 reveal">
+      <p class="eyebrow mb-3">The maker</p>
+      <h1 class="font-display font-semibold text-forge text-4xl sm:text-5xl leading-snug mb-6">
+        Sheffield steel, made by the sea
+      </h1>
+      <div class="hairline"></div>
+    </div>
+
+    <!-- Portrait -->
+    <div class="reveal mb-12 overflow-hidden rounded aspect-[16/7] bg-steel/10">
+      <img
+        src="/images/placeholders/workshop.svg"
+        alt="Chris in his workshop — [OWNER: replace with a real portrait or workshop photo]"
+        class="w-full h-full object-cover"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </div>
+
+    <!-- Bio -->
+    <div class="prose prose-forge max-w-none reveal">
+      <p class="font-display text-xl text-forge leading-relaxed not-italic">
+        {site.bioIntro}
+      </p>
+
+      <p>
+        {site.bioBody}
+      </p>
+
+      <blockquote>
+        Sheffield is the Steel City for a reason. You grow up there and metal isn't a material — it's a language.
+        [OWNER: add a real quote or anecdote from Chris here.]
+      </blockquote>
+
+      <h2>A life in four countries</h2>
+      <p>
+        [OWNER: expand this section with Chris's actual journey — Sheffield, USA, Australia, France. Include the classic cars,
+        motorsport, bikes, and fishing as texture. Warm and human, not a CV.]
+      </p>
+
+      <h2>How the work happens</h2>
+      <p>
+        Everything starts with a sketch — usually on whatever's to hand, sometimes on the back of a fishing receipt.
+        [OWNER: describe Chris's actual process — sourcing stock, forging, welding, finishing, patina.]
+      </p>
+      <p>
+        Most pieces are mild steel, shaped by hand. The finish depends on the piece — rust patina, hot-blue, beeswax seal.
+        The subjects are almost always things that live by the water.
+      </p>
+
+      <p class="font-display text-lg text-petrol not-italic">
+        {site.bioClosing}
+      </p>
+    </div>
+
+    <!-- CTA -->
+    <div class="mt-14 flex flex-wrap gap-4 items-center reveal">
+      <Hallmark class="text-rust" />
+      <a href="/work" class="bg-rust text-paper px-7 py-3 rounded font-medium hover:bg-forge transition-colors">
+        View the work
+      </a>
+      <a href="/commissions" class="border border-steel/30 text-forge px-7 py-3 rounded font-medium hover:border-rust hover:text-rust transition-colors">
+        Commission a piece
+      </a>
+    </div>
+  </article>
+</BaseLayout>

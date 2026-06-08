@@ -1,0 +1,251 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EnquireBlock from '../../components/EnquireBlock.astro';
+import ArtworkCard from '../../components/ArtworkCard.astro';
+import Hallmark from '../../components/Hallmark.astro';
+import { getCollection, getEntry, render } from 'astro:content';
+import { site } from '../../config/site.config';
+
+export async function getStaticPaths() {
+  const artworks = await getCollection('artworks');
+  return artworks.map(a => ({ params: { slug: a.id } }));
+}
+
+const { slug } = Astro.params;
+const entry = await getEntry('artworks', slug!);
+if (!entry) return Astro.redirect('/404');
+
+const { Content } = await render(entry);
+const d = entry.data;
+
+// Related — same category, different id, up to 3
+const all = await getCollection('artworks');
+const related = all
+  .filter(a => a.data.category === d.category && a.id !== slug)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+
+const categoryLabel = { sculpture: 'Sculpture', outdoor: 'Garden & Outdoor', painting: 'Painting' }[d.category];
+const availLabel = { 'made-to-order': 'Made to order', 'for-sale': 'Original available', sold: 'Sold' }[d.availability];
+
+const _baseUrl = site.url.startsWith('http') ? site.url : 'https://example.com';
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "VisualArtwork",
+  "name": d.title,
+  "url": `${_baseUrl}/work/${slug}`,
+  "image": d.images[0] ? `${_baseUrl}${d.images[0]}` : undefined,
+  "artMedium": d.materials,
+  "artworkSurface": d.dimensions,
+  "creator": {
+    "@type": "Person",
+    "name": site.artistName,
+  },
+  "offers": {
+    "@type": "Offer",
+    "availability": d.availability === 'sold' ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
+    "price": d.price ?? "Price on request",
+    "priceCurrency": "GBP",
+  },
+};
+---
+<BaseLayout
+  title={d.title}
+  description={`${d.title} — ${d.materials}. ${d.price ? d.price + '. ' : ''}Hand-forged by Chris. Made to order, ships worldwide.`}
+  ogImage={d.images[0] ?? site.defaultOgImage}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <!-- Breadcrumb -->
+  <nav aria-label="Breadcrumb" class="max-w-7xl mx-auto px-5 sm:px-8 pt-8">
+    <ol class="flex items-center gap-2 text-xs text-steel">
+      <li><a href="/" class="hover:text-rust transition-colors">Home</a></li>
+      <li aria-hidden="true">·</li>
+      <li><a href="/work" class="hover:text-rust transition-colors">Work</a></li>
+      <li aria-hidden="true">·</li>
+      <li class="text-forge" aria-current="page">{d.title}</li>
+    </ol>
+  </nav>
+
+  <article class="max-w-7xl mx-auto px-5 sm:px-8 py-12 grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-12 items-start">
+
+    <!-- Left: images + story -->
+    <div class="flex flex-col gap-8">
+      <!-- Hero image + lightbox trigger -->
+      <div class="relative overflow-hidden rounded bg-paper aspect-[4/3] cursor-zoom-in" id="lightbox-trigger-0">
+        <img
+          src={d.images[0]}
+          alt={d.title}
+          class="w-full h-full object-cover"
+          fetchpriority="high"
+          decoding="async"
+          id="main-image"
+        />
+      </div>
+
+      <!-- Thumbnails -->
+      {d.images.length > 1 && (
+        <div class="flex gap-3 flex-wrap">
+          {d.images.map((img, i) => (
+            <button
+              class="thumbnail w-20 h-16 overflow-hidden rounded border-2 border-transparent hover:border-rust transition-colors focus-visible:border-rust"
+              data-src={img}
+              data-index={i}
+              aria-label={`View image ${i + 1} of ${d.title}`}
+            >
+              <img src={img} alt="" class="w-full h-full object-cover" loading="lazy" decoding="async" />
+            </button>
+          ))}
+        </div>
+      )}
+
+      <!-- Story / description -->
+      <div class="prose prose-forge max-w-none">
+        <Content />
+      </div>
+
+      <!-- Share -->
+      <div class="flex items-center gap-3 mt-2">
+        <Hallmark class="text-steel/50" />
+        <button
+          id="share-btn"
+          class="eyebrow text-[0.7rem] text-steel hover:text-rust transition-colors"
+          aria-label="Share this page"
+        >
+          Share this piece
+        </button>
+        <span id="share-copied" class="text-xs text-petrol hidden">Link copied!</span>
+      </div>
+    </div>
+
+    <!-- Right: metadata + enquire -->
+    <aside class="flex flex-col gap-6 lg:sticky lg:top-24">
+      <div>
+        <p class="eyebrow text-[0.65rem] mb-1">{categoryLabel}</p>
+        <h1 class="font-display font-semibold text-forge text-3xl leading-snug">{d.title}</h1>
+        {d.price && <p class="text-forge font-medium text-xl mt-2">{d.price}</p>}
+        {!d.price && <p class="text-steel text-sm mt-2">Price on request</p>}
+      </div>
+
+      <hr class="hairline" />
+
+      <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+        <dt class="eyebrow text-[0.62rem]">Materials</dt>
+        <dd class="text-forge col-span-2 -mt-2 mb-1">{d.materials}</dd>
+
+        <dt class="eyebrow text-[0.62rem]">Dimensions</dt>
+        <dd class="text-steel">{d.dimensions}</dd>
+
+        {d.weight && <>
+          <dt class="eyebrow text-[0.62rem]">Weight</dt>
+          <dd class="text-steel">{d.weight}</dd>
+        </>}
+
+        {d.year && <>
+          <dt class="eyebrow text-[0.62rem]">Year</dt>
+          <dd class="text-steel">{d.year}</dd>
+        </>}
+
+        {d.edition && <>
+          <dt class="eyebrow text-[0.62rem]">Edition</dt>
+          <dd class="text-steel">{d.edition}</dd>
+        </>}
+
+        <dt class="eyebrow text-[0.62rem]">Availability</dt>
+        <dd class={`text-sm font-medium ${d.availability === 'for-sale' ? 'text-petrol' : d.availability === 'sold' ? 'text-steel line-through' : 'text-forge'}`}>
+          {availLabel}
+        </dd>
+      </dl>
+
+      <hr class="hairline" />
+
+      <EnquireBlock title={d.title} availability={d.availability} />
+    </aside>
+  </article>
+
+  <!-- Related -->
+  {related.length > 0 && (
+    <section class="max-w-7xl mx-auto px-5 sm:px-8 pb-20">
+      <hr class="hairline mb-12" />
+      <p class="eyebrow mb-6">You might also like</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        {related.map(a => (
+          <ArtworkCard
+            slug={a.id}
+            title={a.data.title}
+            category={a.data.category}
+            images={a.data.images}
+            materials={a.data.materials}
+            price={a.data.price}
+            availability={a.data.availability}
+          />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- Lightbox -->
+  <div id="lightbox" role="dialog" aria-label="Image viewer" aria-modal="true">
+    <img id="lightbox-img" src="" alt="" />
+    <button
+      id="lightbox-close"
+      class="absolute top-5 right-5 text-paper/70 hover:text-paper transition-colors"
+      aria-label="Close image viewer"
+    >
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="5" y1="5" x2="23" y2="23"/><line x1="23" y1="5" x2="5" y2="23"/>
+      </svg>
+    </button>
+  </div>
+</BaseLayout>
+
+<script>
+// Thumbnail switcher
+const mainImg = document.getElementById('main-image') as HTMLImageElement;
+document.querySelectorAll<HTMLButtonElement>('.thumbnail').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if (mainImg && btn.dataset.src) {
+      mainImg.src = btn.dataset.src;
+    }
+    document.querySelectorAll('.thumbnail').forEach(b => b.classList.remove('border-rust'));
+    btn.classList.add('border-rust');
+  });
+});
+
+// Lightbox
+const lightbox = document.getElementById('lightbox')!;
+const lightboxImg = document.getElementById('lightbox-img') as HTMLImageElement;
+
+function openLightbox(src: string, alt: string) {
+  lightboxImg.src = src;
+  lightboxImg.alt = alt;
+  lightbox.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  lightbox.focus();
+}
+function closeLightbox() {
+  lightbox.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('lightbox-trigger-0')?.addEventListener('click', () => {
+  if (mainImg) openLightbox(mainImg.src, mainImg.alt);
+});
+document.getElementById('lightbox-close')?.addEventListener('click', closeLightbox);
+lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+// Share
+const shareBtn = document.getElementById('share-btn');
+const shareCopied = document.getElementById('share-copied');
+shareBtn?.addEventListener('click', async () => {
+  const url = window.location.href;
+  if (navigator.share) {
+    try { await navigator.share({ url }); } catch {}
+  } else {
+    await navigator.clipboard.writeText(url);
+    shareCopied?.classList.remove('hidden');
+    setTimeout(() => shareCopied?.classList.add('hidden'), 2500);
+  }
+});
+</script>

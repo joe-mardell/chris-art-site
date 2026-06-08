@@ -1,0 +1,187 @@
+@import "tailwindcss";
+@import "@fontsource/fraunces/400.css";
+@import "@fontsource/fraunces/600.css";
+@import "@fontsource/fraunces/700.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+
+/* ── Design tokens ─────────────────────────────────────────── */
+@theme {
+  --color-forge:    #1A1714;
+  --color-parchment: #F4EFE6;
+  --color-paper:    #FBF8F1;
+  --color-rust:     #B5562F;
+  --color-petrol:   #274B49;
+  --color-brass:    #A9853E;
+  --color-steel:    #6E6A63;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body:    "Inter", system-ui, sans-serif;
+}
+
+/* ── Base ──────────────────────────────────────────────────── */
+:root {
+  --forge:     #1a1714;
+  --parchment: #f4efe6;
+  --paper:     #fbf8f1;
+  --rust:      #b5562f;
+  --petrol:    #274b49;
+  --brass:     #a9853e;
+  --steel:     #6e6a63;
+}
+
+body {
+  background-color: var(--parchment);
+  color: var(--forge);
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+/* Paper grain texture */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.6;
+}
+
+#page-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Focus ─────────────────────────────────────────────────── */
+*:focus-visible {
+  outline: 2px solid var(--rust);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ── Reduced motion ────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal { opacity: 1 !important; transform: none !important; }
+}
+
+/* ── Section reveal ────────────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Artwork card hover ────────────────────────────────────── */
+.artwork-card img {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.artwork-card:hover img {
+  transform: scale(1.03);
+  box-shadow: 0 12px 40px rgba(26,23,20,0.18);
+}
+
+/* ── Utility classes ───────────────────────────────────────── */
+.hairline {
+  border: none;
+  border-top: 1px solid rgba(110,106,99,0.3);
+}
+
+.eyebrow {
+  font-family: "Inter", sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--steel);
+}
+
+/* ── Availability badges ───────────────────────────────────── */
+.stamp-sold {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: rgba(26,23,20,0.82);
+  color: #fff;
+  font-family: "Inter", sans-serif;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 2px;
+}
+
+.badge-available {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--petrol);
+  color: #fff;
+  font-family: "Inter", sans-serif;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 2px;
+}
+
+/* ── Lightbox ──────────────────────────────────────────────── */
+#lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(26,23,20,0.93);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-out;
+}
+#lightbox.open {
+  display: flex;
+}
+#lightbox img {
+  max-width: 92vw;
+  max-height: 92vh;
+  object-fit: contain;
+  border-radius: 2px;
+}
+
+/* ── Prose / typography ────────────────────────────────────── */
+.prose {
+  --tw-prose-body: var(--forge);
+  --tw-prose-headings: var(--forge);
+  --tw-prose-links: var(--rust);
+  --tw-prose-bold: var(--forge);
+  --tw-prose-quotes: var(--petrol);
+  --tw-prose-quote-borders: var(--rust);
+  --tw-prose-hr: rgba(110,106,99,0.25);
+  color: var(--forge);
+  max-width: none;
+}
+.prose h1, .prose h2, .prose h3 {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+  color: var(--forge);
+}
+.prose p { line-height: 1.75; color: var(--steel); }
+.prose blockquote {
+  border-left: 3px solid var(--rust);
+  padding-left: 1.25rem;
+  font-style: italic;
+  color: var(--petrol);
+  font-family: "Fraunces", Georgia, serif;
+}
+.prose a { color: var(--rust); }
+.prose a:hover { color: var(--brass); }

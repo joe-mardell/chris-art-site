@@ -1,0 +1,203 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArtworkCard from '../components/ArtworkCard.astro';
+import Hallmark from '../components/Hallmark.astro';
+import { site } from '../config/site.config';
+import { getCollection } from 'astro:content';
+import { commissionLink, generalEnquiryLink } from '../lib/mailto';
+
+const allArtworks = await getCollection('artworks');
+const featured = allArtworks
+  .filter(a => a.data.featured)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const categories = [
+  { slug: 'sculpture', label: 'Sculptures', desc: 'Sea life, wildlife, and bespoke metal figures', img: '/images/placeholders/cromer-lobster-1.svg' },
+  { slug: 'outdoor',   label: 'Garden & Outdoor', desc: 'Bird feeders, garden art, and yard pieces',  img: '/images/placeholders/songbird-feeder-1.svg' },
+  { slug: 'painting',  label: 'Paintings',  desc: 'Oil on canvas — coastlines and seascapes',  img: '/images/placeholders/atlantic-storm-1.svg' },
+];
+
+let testimonials: { quote: string; name: string; location: string }[] = [];
+try {
+  const t = await getCollection('testimonials');
+  testimonials = t.map(e => e.data);
+} catch {}
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": site.name,
+  "url": site.url,
+  "description": site.defaultDescription,
+};
+---
+<BaseLayout jsonLd={jsonLd}>
+
+  <!-- Hero -->
+  <section class="relative min-h-[88svh] flex items-end overflow-hidden bg-forge">
+    <img
+      src="/images/placeholders/hero-bg.svg"
+      alt="Featured metalwork by Chris"
+      class="absolute inset-0 w-full h-full object-cover opacity-50"
+      fetchpriority="high"
+      decoding="async"
+    />
+    <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 pb-16 sm:pb-20 w-full">
+      <div class="max-w-2xl">
+        <p class="eyebrow text-rust mb-4">{site.steelCityLine}</p>
+        <h1 class="font-display font-semibold text-paper text-5xl sm:text-6xl lg:text-7xl leading-[1.08] mb-6">
+          {site.tagline}
+        </h1>
+        <p class="text-paper/70 text-lg sm:text-xl leading-relaxed mb-8 max-w-prose">
+          Hand-forged metal sculptures and garden art, made to order in France.
+          Sheffield steel. A lifetime's craft. Ships worldwide.
+        </p>
+        <div class="flex flex-wrap gap-4">
+          <a href="/work" class="bg-rust text-paper px-7 py-3 rounded font-medium hover:bg-paper hover:text-forge transition-colors">
+            View the work
+          </a>
+          <a href="/commissions" class="border border-paper/40 text-paper px-7 py-3 rounded font-medium hover:bg-paper/10 transition-colors">
+            Commission a piece
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured work -->
+  <section class="max-w-7xl mx-auto px-5 sm:px-8 py-20">
+    <div class="flex items-end justify-between mb-10 reveal">
+      <div>
+        <p class="eyebrow mb-2">Selected work</p>
+        <h2 class="font-display font-semibold text-forge text-3xl sm:text-4xl">Made by hand</h2>
+      </div>
+      <a href="/work" class="eyebrow text-[0.7rem] text-rust hover:text-brass transition-colors hidden sm:block">
+        View all →
+      </a>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {featured.map((a, i) => (
+        <div class="reveal" style={`transition-delay: ${i * 80}ms`}>
+          <ArtworkCard
+            slug={a.id}
+            title={a.data.title}
+            category={a.data.category}
+            images={a.data.images}
+            materials={a.data.materials}
+            price={a.data.price}
+            availability={a.data.availability}
+          />
+        </div>
+      ))}
+    </div>
+    <div class="mt-8 sm:hidden reveal">
+      <a href="/work" class="eyebrow text-[0.7rem] text-rust hover:text-brass transition-colors">View all work →</a>
+    </div>
+  </section>
+
+  <hr class="hairline max-w-7xl mx-auto" />
+
+  <!-- Maker strip -->
+  <section class="max-w-7xl mx-auto px-5 sm:px-8 py-20 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+    <div class="reveal">
+      <div class="overflow-hidden rounded aspect-video bg-steel/10">
+        <img
+          src="/images/placeholders/workshop.svg"
+          alt="Chris in his workshop"
+          class="w-full h-full object-cover"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    </div>
+    <div class="reveal flex flex-col gap-5">
+      <Hallmark class="text-rust" />
+      <p class="eyebrow">The maker</p>
+      <h2 class="font-display font-semibold text-forge text-3xl sm:text-4xl leading-snug">
+        Sheffield steel, made by the sea
+      </h2>
+      <p class="text-steel leading-relaxed">
+        Chris grew up in Sheffield — England's Steel City — where making things from metal isn't a craft, it's a way of life.
+        He's lived in the USA, Australia, and now France, and every stop has left its mark on the work.
+        The subjects are coastal. The technique is Steel City.
+      </p>
+      <p class="text-steel leading-relaxed">
+        Every piece is made to order, built by hand, and shipped to buyers in the UK, Europe, the USA, and Australia.
+        No two are identical.
+      </p>
+      <a href="/about" class="eyebrow text-[0.72rem] text-rust hover:text-brass transition-colors mt-1">
+        Read more about Chris →
+      </a>
+    </div>
+  </section>
+
+  <hr class="hairline max-w-7xl mx-auto" />
+
+  <!-- Categories -->
+  <section class="max-w-7xl mx-auto px-5 sm:px-8 py-20">
+    <div class="reveal mb-10">
+      <p class="eyebrow mb-2">Browse by type</p>
+      <h2 class="font-display font-semibold text-forge text-3xl sm:text-4xl">Three ways to work</h2>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+      {categories.map((cat, i) => (
+        <a
+          href={`/work?category=${cat.slug}`}
+          class="reveal group block overflow-hidden rounded bg-paper border border-steel/15 hover:border-rust/40 transition-colors"
+          style={`transition-delay: ${i * 80}ms`}
+        >
+          <div class="overflow-hidden aspect-[4/3]">
+            <img src={cat.img} alt={cat.label} class="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-300" loading="lazy" decoding="async" />
+          </div>
+          <div class="p-5">
+            <h3 class="font-display font-semibold text-forge text-xl mb-1 group-hover:text-rust transition-colors">{cat.label}</h3>
+            <p class="text-sm text-steel">{cat.desc}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  {testimonials.length > 0 && (
+    <section class="bg-petrol/10 py-20">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="flex items-center gap-4 mb-10 reveal">
+          <Hallmark class="text-petrol" />
+          <p class="eyebrow text-petrol">Word of mouth</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {testimonials.map((t, i) => (
+            <blockquote class="reveal flex flex-col gap-4" style={`transition-delay: ${i * 80}ms`}>
+              <p class="text-forge/80 leading-relaxed italic font-display text-lg">"{t.quote}"</p>
+              <footer class="eyebrow text-[0.65rem]">— {t.name}, {t.location}</footer>
+            </blockquote>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Contact band -->
+  <section class="bg-forge text-paper py-20">
+    <div class="max-w-3xl mx-auto px-5 sm:px-8 text-center flex flex-col items-center gap-6 reveal">
+      <Hallmark class="text-rust" />
+      <h2 class="font-display font-semibold text-3xl sm:text-4xl">
+        Like something, or want one made?
+      </h2>
+      <p class="text-paper/70 text-lg leading-relaxed">
+        Get in touch. Chris answers every enquiry personally and will work with you on size, finish, price, and shipping.
+      </p>
+      <div class="flex flex-wrap justify-center gap-4">
+        <a href={generalEnquiryLink()} class="bg-rust text-paper px-7 py-3 rounded font-medium hover:bg-paper hover:text-forge transition-colors">
+          Email Chris
+        </a>
+        <a href="/commissions" class="border border-paper/30 text-paper px-7 py-3 rounded font-medium hover:bg-paper/10 transition-colors">
+          Commission a piece
+        </a>
+      </div>
+      <a href={`mailto:${site.email}`} class="text-rust hover:text-brass transition-colors text-sm">{site.email}</a>
+    </div>
+  </section>
+
+</BaseLayout>

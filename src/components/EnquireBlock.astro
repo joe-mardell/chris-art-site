@@ -1,0 +1,77 @@
+---
+import { enquireOrderLink, enquireOriginalLink } from '../lib/mailto';
+import { site } from '../config/site.config';
+
+interface Props {
+  title: string;
+  availability: 'made-to-order' | 'for-sale' | 'sold';
+}
+const { title, availability } = Astro.props;
+
+const orderLink = enquireOrderLink(title);
+const originalLink = enquireOriginalLink(title);
+---
+<div class="rounded bg-paper border border-steel/20 p-6 flex flex-col gap-4">
+  {availability === 'made-to-order' && (
+    <>
+      <div>
+        <p class="eyebrow text-[0.65rem] mb-2">Made to order</p>
+        <h3 class="font-display font-semibold text-forge text-xl">Enquire to order one like this</h3>
+        <p class="text-sm text-steel mt-2 leading-relaxed">
+          Each piece is made to order — Chris will reply personally to discuss size, finish, price, packing and delivery.
+        </p>
+      </div>
+      <a
+        href={orderLink}
+        class="inline-block bg-rust text-paper text-sm font-medium px-6 py-3 rounded hover:bg-forge transition-colors text-center"
+      >
+        Enquire to order
+      </a>
+      <p class="text-xs text-steel">
+        Or email directly: <a href={`mailto:${site.email}`} class="text-rust hover:underline">{site.email}</a>
+      </p>
+    </>
+  )}
+
+  {availability === 'for-sale' && (
+    <>
+      <div>
+        <p class="eyebrow text-[0.65rem] mb-2 text-petrol">Original available</p>
+        <h3 class="font-display font-semibold text-forge text-xl">Enquire about this piece</h3>
+        <p class="text-sm text-steel mt-2 leading-relaxed">
+          This original is available. Chris will discuss price, packing and international shipping directly.
+        </p>
+      </div>
+      <a
+        href={originalLink}
+        class="inline-block bg-petrol text-paper text-sm font-medium px-6 py-3 rounded hover:bg-forge transition-colors text-center"
+      >
+        Enquire about this original
+      </a>
+      <p class="text-xs text-steel">
+        Or email: <a href={`mailto:${site.email}`} class="text-rust hover:underline">{site.email}</a>
+      </p>
+    </>
+  )}
+
+  {availability === 'sold' && (
+    <>
+      <div>
+        <p class="eyebrow text-[0.65rem] mb-2">This original has found a home</p>
+        <h3 class="font-display font-semibold text-forge text-xl">Chris can make you something similar</h3>
+        <p class="text-sm text-steel mt-2 leading-relaxed">
+          This specific piece has sold, but Chris works to commission — get in touch to discuss your own version.
+        </p>
+      </div>
+      <a
+        href="/commissions"
+        class="inline-block bg-forge text-paper text-sm font-medium px-6 py-3 rounded hover:bg-rust transition-colors text-center"
+      >
+        Discuss a commission
+      </a>
+      <p class="text-xs text-steel">
+        Or email: <a href={`mailto:${site.email}`} class="text-rust hover:underline">{site.email}</a>
+      </p>
+    </>
+  )}
+</div>

@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="Page not found" description="This page doesn't exist.">
+  <div class="max-w-2xl mx-auto px-5 sm:px-8 py-32 text-center flex flex-col items-center gap-6">
+    <p class="eyebrow">404</p>
+    <h1 class="font-display font-semibold text-forge text-4xl sm:text-5xl">
+      This one's gone fishing.
+    </h1>
+    <p class="text-steel text-lg">The page you're looking for doesn't exist — or it's been moved.</p>
+    <div class="flex flex-wrap justify-center gap-4 mt-4">
+      <a href="/" class="bg-rust text-paper px-7 py-3 rounded font-medium hover:bg-forge transition-colors">
+        Back to home
+      </a>
+      <a href="/work" class="border border-steel/30 text-forge px-7 py-3 rounded font-medium hover:border-rust hover:text-rust transition-colors">
+        View the work
+      </a>
+    </div>
+  </div>
+</BaseLayout>

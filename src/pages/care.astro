@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hallmark from '../components/Hallmark.astro';
+---
+<BaseLayout
+  title="Care Guide"
+  description="How to look after outdoor metal art — weathering, patina, and basic upkeep. Builds buyer confidence."
+>
+  <article class="max-w-3xl mx-auto px-5 sm:px-8 py-16">
+    <div class="reveal mb-10">
+      <p class="eyebrow mb-3">Looking after your piece</p>
+      <h1 class="font-display font-semibold text-forge text-4xl sm:text-5xl leading-snug">
+        Care guide
+      </h1>
+      <p class="text-steel text-lg mt-4 leading-relaxed">
+        Mild steel is honest. It weathers, it changes, it settles into its surroundings. Here's what to expect
+        and what (little) you need to do.
+      </p>
+    </div>
+
+    <div class="prose prose-forge max-w-none reveal">
+
+      <h2>Weathering is the point</h2>
+      <p>
+        Most outdoor pieces are mild steel left to weather naturally. The surface will develop an orange-brown rust patina
+        over the first year — this is deliberate, not a defect. The patina stabilises over time into a warm amber-brown
+        that looks entirely at home in a garden.
+      </p>
+      <p>
+        This is the same process that gives Victorian cast-iron garden furniture its character.
+        Left alone outdoors, the piece will look better at five years than it did on day one.
+      </p>
+
+      <h2>The hot-blue finish (indoor / sheltered pieces)</h2>
+      <p>
+        Some pieces are finished with a hot-blue process — heat applied to the bare metal produces a deep blue-black
+        that shifts in the light. This finish is sealed with beeswax.
+        Hot-blue pieces are best suited to indoor display or a covered outdoor spot.
+        If the beeswax seal dulls over time, buff gently with a lint-free cloth and a small amount of beeswax or Renaissance Wax.
+      </p>
+
+      <h2>Rust-patina outdoor pieces</h2>
+      <p>
+        No maintenance required. Rain, frost, and sun are all fine — the patina is a protective layer that stabilises naturally.
+        If you prefer a darker, more sealed finish over time, you can apply a thin coat of exterior linseed oil annually.
+        This is optional.
+      </p>
+
+      <blockquote>
+        The rough rule: if it's outside, leave it alone. If it's inside, an occasional wax buff is all it needs.
+      </blockquote>
+
+      <h2>Moving and cleaning</h2>
+      <p>
+        Lift from the base — never by protruding parts (antennae, legs, thin fins) which are strong but not designed
+        as handles. For dusty or spidery pieces: a soft brush or garden hose will do.
+        Avoid wire brushing the patina on outdoor pieces — it'll re-start the weathering cycle and look blotchy.
+      </p>
+
+      <h2>Shipping and unpacking</h2>
+      <p>
+        Pieces are packed to withstand international freight — expect substantial padding.
+        Keep the packing material until you're happy the piece arrived undamaged; if anything looks wrong, contact Chris before disposing of it.
+      </p>
+
+      <h2>Still have questions?</h2>
+      <p>
+        Chris is happy to advise on specific pieces or settings — just email him.
+        Most questions are quick to answer.
+      </p>
+    </div>
+
+    <div class="mt-12 flex flex-wrap gap-4 reveal items-center">
+      <Hallmark class="text-rust" />
+      <a href="/contact" class="bg-rust text-paper px-7 py-3 rounded font-medium hover:bg-forge transition-colors">
+        Contact Chris
+      </a>
+      <a href="/work" class="border border-steel/30 text-forge px-7 py-3 rounded font-medium hover:border-rust hover:text-rust transition-colors">
+        Back to the gallery
+      </a>
+    </div>
+  </article>
+</BaseLayout>

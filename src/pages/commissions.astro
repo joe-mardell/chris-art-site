@@ -1,0 +1,137 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArtworkCard from '../components/ArtworkCard.astro';
+import Hallmark from '../components/Hallmark.astro';
+import { site } from '../config/site.config';
+import { getCollection } from 'astro:content';
+import { commissionLink } from '../lib/mailto';
+
+const all = await getCollection('artworks');
+const examples = all
+  .filter(a => a.data.availability !== 'sold')
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+
+const link = commissionLink();
+
+const steps = [
+  { n: '01', title: 'Get in touch', body: 'Email Chris with the rough idea — type of piece, size, where it will live, and any budget or timeline you have in mind. The more you can share upfront, the better.' },
+  { n: '02', title: 'We talk it through', body: 'Chris replies personally. Expect a conversation about material, finish, shipping, and price — all agreed directly, no intermediaries.' },
+  { n: '03', title: 'Made by hand', body: 'Once the brief is agreed, Chris makes the piece. Timelines vary — typically 4–12 weeks depending on complexity and current workload.' },
+  { n: '04', title: 'Packed and shipped', body: 'Every piece is packed to survive international freight. Chris has shipped to the UK, EU, USA, and Australia. Shipping cost is agreed per piece based on size and destination.' },
+];
+---
+<BaseLayout
+  title="Commissions"
+  description="Commission a hand-forged metal sculpture or garden piece from Chris. Made to order, shipped worldwide."
+>
+  <!-- Header -->
+  <section class="max-w-4xl mx-auto px-5 sm:px-8 pt-16 pb-12">
+    <div class="reveal mb-8">
+      <p class="eyebrow mb-3">Commissions</p>
+      <h1 class="font-display font-semibold text-forge text-4xl sm:text-5xl leading-snug">
+        Something made for you
+      </h1>
+      <p class="text-steel text-lg mt-4 max-w-prose leading-relaxed">
+        Most of Chris's work is made to commission. You bring the idea — he brings the metal and the years.
+        Price, size, finish, and shipping are all sorted out directly between you, with no middleman involved.
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-4 reveal">
+      <a
+        href={link}
+        class="bg-rust text-paper px-7 py-3 rounded font-medium hover:bg-forge transition-colors"
+      >
+        Email Chris about a commission
+      </a>
+      <a href={`mailto:${site.email}`} class="border border-steel/30 text-forge px-7 py-3 rounded font-medium hover:border-rust hover:text-rust transition-colors">
+        {site.email}
+      </a>
+    </div>
+  </section>
+
+  <hr class="hairline max-w-7xl mx-auto" />
+
+  <!-- What's available -->
+  <section class="max-w-7xl mx-auto px-5 sm:px-8 py-16">
+    <div class="reveal mb-10">
+      <p class="eyebrow mb-2">What he takes on</p>
+      <h2 class="font-display font-semibold text-forge text-3xl">The range</h2>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-6">
+      {[
+        { title: 'Sculptures', body: 'Sea life — lobsters, crabs, fish — is a speciality. Also birds, wildlife, and bespoke figurative pieces. Wall-hung, tabletop, or freestanding.' },
+        { title: 'Garden & outdoor art', body: 'Bird feeders, garden sculptures, yard features. Built to weather. The patina is part of the piece, not a fault.' },
+        { title: 'Paintings', body: 'Oil on canvas — coastlines, harbours, seascapes. Usually made to a loose brief: size, mood, and what it hangs near.' },
+      ].map((item, i) => (
+        <div class="reveal bg-paper border border-steel/15 rounded p-6 flex flex-col gap-2" style={`transition-delay: ${i * 80}ms`}>
+          <h3 class="font-display font-semibold text-forge text-lg">{item.title}</h3>
+          <p class="text-sm text-steel leading-relaxed">{item.body}</p>
+        </div>
+      ))}
+    </div>
+    <p class="text-sm text-steel reveal">
+      Not sure if Chris can make what you have in mind? Email and ask — the worst that happens is he'll point you in the right direction.
+    </p>
+  </section>
+
+  <hr class="hairline max-w-7xl mx-auto" />
+
+  <!-- Process -->
+  <section class="max-w-4xl mx-auto px-5 sm:px-8 py-16">
+    <div class="reveal mb-10">
+      <p class="eyebrow mb-2">How it works</p>
+      <h2 class="font-display font-semibold text-forge text-3xl">Four steps, no friction</h2>
+    </div>
+    <ol class="flex flex-col gap-8">
+      {steps.map((step, i) => (
+        <li class="reveal flex gap-6 items-start" style={`transition-delay: ${i * 80}ms`}>
+          <span class="font-display text-3xl text-rust/40 font-semibold leading-none mt-1 w-10 shrink-0">{step.n}</span>
+          <div>
+            <h3 class="font-display font-semibold text-forge text-xl mb-1">{step.title}</h3>
+            <p class="text-steel leading-relaxed">{step.body}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- Examples gallery -->
+  {examples.length > 0 && (
+    <section class="max-w-7xl mx-auto px-5 sm:px-8 py-10 pb-20">
+      <div class="reveal mb-8">
+        <p class="eyebrow mb-2">Examples</p>
+        <h2 class="font-display font-semibold text-forge text-2xl">A taste of the range</h2>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        {examples.map(a => (
+          <ArtworkCard
+            slug={a.id}
+            title={a.data.title}
+            category={a.data.category}
+            images={a.data.images}
+            materials={a.data.materials}
+            price={a.data.price}
+            availability={a.data.availability}
+          />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- CTA band -->
+  <section class="bg-forge text-paper py-16">
+    <div class="max-w-3xl mx-auto px-5 sm:px-8 text-center flex flex-col items-center gap-6 reveal">
+      <Hallmark class="text-rust" />
+      <h2 class="font-display font-semibold text-3xl">Ready to start?</h2>
+      <p class="text-paper/70 leading-relaxed">
+        Drop Chris an email with your idea. He'll reply personally, usually within a day or two.
+        No obligation, no hard sell.
+      </p>
+      <a href={link} class="bg-rust text-paper px-7 py-3 rounded font-medium hover:bg-paper hover:text-forge transition-colors">
+        Email Chris about a commission
+      </a>
+      <a href={`mailto:${site.email}`} class="text-rust hover:text-brass transition-colors text-sm">{site.email}</a>
+    </div>
+  </section>
+</BaseLayout>

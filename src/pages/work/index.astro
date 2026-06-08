@@ -1,0 +1,104 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArtworkCard from '../../components/ArtworkCard.astro';
+import { getCollection } from 'astro:content';
+
+const allArtworks = await getCollection('artworks');
+const sorted = allArtworks.sort((a, b) => a.data.order - b.data.order);
+
+const categories = [
+  { value: 'all', label: 'All' },
+  { value: 'sculpture', label: 'Sculptures' },
+  { value: 'outdoor', label: 'Garden & Outdoor' },
+  { value: 'painting', label: 'Paintings' },
+];
+---
+<BaseLayout
+  title="Work"
+  description="Gallery of hand-forged metal sculptures, garden art, and paintings — all made to order. Browse and enquire."
+>
+  <div class="max-w-7xl mx-auto px-5 sm:px-8 py-16">
+    <div class="mb-10 reveal">
+      <p class="eyebrow mb-2">Portfolio</p>
+      <h1 class="font-display font-semibold text-forge text-4xl sm:text-5xl">The work</h1>
+      <p class="text-steel mt-3 max-w-prose">
+        Every piece here can be made to order — contact Chris to discuss your own version.
+        A few originals are also available; those are labelled.
+      </p>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="flex flex-wrap gap-2 mb-10 reveal" role="group" aria-label="Filter by category">
+      {categories.map(cat => (
+        <button
+          class="filter-btn eyebrow text-[0.7rem] px-4 py-2 rounded border border-steel/30 text-steel hover:border-rust hover:text-rust transition-colors"
+          data-filter={cat.value}
+          aria-pressed={cat.value === 'all' ? 'true' : 'false'}
+        >
+          {cat.label}
+        </button>
+      ))}
+    </div>
+
+    <!-- Grid -->
+    <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      {sorted.map((a, i) => (
+        <div
+          class="reveal gallery-item"
+          data-category={a.data.category}
+          style={`transition-delay: ${Math.min(i, 5) * 60}ms`}
+        >
+          <ArtworkCard
+            slug={a.id}
+            title={a.data.title}
+            category={a.data.category}
+            images={a.data.images}
+            materials={a.data.materials}
+            price={a.data.price}
+            availability={a.data.availability}
+          />
+        </div>
+      ))}
+    </div>
+
+    <p id="no-results" class="hidden text-steel text-center py-16">No pieces in this category yet.</p>
+  </div>
+</BaseLayout>
+
+<script>
+// Category filter — client-side, no reload; syncs with URL ?category= for sharing
+const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
+const items = document.querySelectorAll<HTMLElement>('.gallery-item');
+const noResults = document.getElementById('no-results');
+
+function applyFilter(value: string) {
+  let visible = 0;
+  items.forEach(item => {
+    const match = value === 'all' || item.dataset.category === value;
+    item.style.display = match ? '' : 'none';
+    if (match) visible++;
+  });
+  noResults?.classList.toggle('hidden', visible > 0);
+  buttons.forEach(btn => {
+    const active = btn.dataset.filter === value;
+    btn.setAttribute('aria-pressed', String(active));
+    btn.classList.toggle('border-rust', active);
+    btn.classList.toggle('text-rust', active);
+    btn.classList.toggle('bg-rust/5', active);
+    btn.classList.toggle('border-steel/30', !active);
+    btn.classList.toggle('text-steel', !active);
+  });
+  const url = new URL(window.location.href);
+  if (value === 'all') url.searchParams.delete('category');
+  else url.searchParams.set('category', value);
+  history.replaceState(null, '', url.toString());
+}
+
+buttons.forEach(btn => {
+  btn.addEventListener('click', () => applyFilter(btn.dataset.filter ?? 'all'));
+});
+
+// Apply from URL on load
+const initial = new URLSearchParams(window.location.search).get('category') ?? 'all';
+applyFilter(initial);
+</script>
